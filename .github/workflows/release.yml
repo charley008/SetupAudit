@@ -1,0 +1,77 @@
+name: Release SetupAudit
+
+"on":
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-windows:
+    runs-on: windows-2025
+    env:
+      RELEASE_VERSION: ${{ github.ref_name }}
+    steps:
+      - name: Check out the version tag
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Validate version
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_VERSION -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$') {
+            throw 'Expected a version tag such as v1.0.0 or v1.0.0-rc.1.'
+          }
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Test SetupAudit
+        shell: pwsh
+        run: go test -tags setupaudit,mygo_nodownload,mygo_noinspector ./...
+
+      - name: Build and package Windows x64
+        shell: pwsh
+        run: |
+          $portable = Join-Path $env:RUNNER_TEMP 'SetupAudit'
+          ./Build-SetupAudit.ps1 -Version $env:RELEASE_VERSION -OutputDirectory $portable
+          Copy-Item -LiteralPath 'README.md','README.en.md' -Destination $portable
+          $asset = "SetupAudit-$env:RELEASE_VERSION-windows-x64.zip"
+          Compress-Archive -LiteralPath $portable -DestinationPath $asset
+          $hash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath "$asset.sha256" -Encoding ascii -Value "$hash  $asset"
+          "RELEASE_ASSET=$asset" >> $env:GITHUB_ENV
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $asset = $env:RELEASE_ASSET
+          $version = $env:RELEASE_VERSION
+          $files = @($asset, "$asset.sha256")
+          $existing = gh release view $version --json assets 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            $names = ($existing | ConvertFrom-Json).assets.name
+            $missing = @($files | Where-Object { $_ -notin $names })
+            if ($missing.Count -gt 0) {
+              gh release upload $version @missing
+              if ($LASTEXITCODE -ne 0) { throw 'Could not upload release assets.' }
+            }
+            return
+          }
+          $arguments = @('release', 'create', $version, '--verify-tag', '--title', "SetupAudit $version", '--generate-notes')
+          if ($version.Contains('-')) { $arguments += '--prerelease' }
+          gh @arguments @files
+          if ($LASTEXITCODE -ne 0) { throw 'Could not create the GitHub release.' }

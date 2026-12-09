@@ -1,0 +1,10 @@
+/dist/
+/.mygo/
+/PROJECT_LOG.md
+/DeepSeek-Setup-Inspector-*.html
+/reports/
+/report/
+/tools/Procmon*.exe
+/ai-settings.json
+*.etl
+*.pml

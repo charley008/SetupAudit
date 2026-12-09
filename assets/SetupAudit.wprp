@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WindowsPerformanceRecorder Version="1.0" Author="SetupAudit">
+  <Profiles>
+    <EventCollector Id="ReviewCollector" Name="SetupAuditEvents">
+      <BufferSize Value="128"/>
+      <Buffers Value="128"/>
+    </EventCollector>
+    <EventProvider Id="Process" Name="Microsoft-Windows-Kernel-Process" Level="4" NonPagedMemory="true">
+      <Keywords><Keyword Value="0x10"/></Keywords>
+    </EventProvider>
+    <EventProvider Id="File" Name="Microsoft-Windows-Kernel-File" Level="4" NonPagedMemory="true">
+      <Keywords><Keyword Value="0x1ef0"/></Keywords>
+    </EventProvider>
+    <EventProvider Id="Registry" Name="Microsoft-Windows-Kernel-Registry" Level="4" NonPagedMemory="true">
+      <Keywords><Keyword Value="0x7345"/></Keywords>
+    </EventProvider>
+    <EventProvider Id="Network" Name="Microsoft-Windows-Kernel-Network" Level="4" NonPagedMemory="true">
+      <Keywords><Keyword Value="0x30"/></Keywords>
+    </EventProvider>
+    <Profile Id="SetupAudit.Verbose.File" Name="SetupAudit" Description="Installation event audit" DetailLevel="Verbose" LoggingMode="File">
+      <Collectors>
+        <EventCollectorId Value="ReviewCollector">
+          <EventProviders>
+            <EventProviderId Value="Process"/>
+            <EventProviderId Value="File"/>
+            <EventProviderId Value="Registry"/>
+            <EventProviderId Value="Network"/>
+          </EventProviders>
+        </EventCollectorId>
+      </Collectors>
+    </Profile>
+  </Profiles>
+</WindowsPerformanceRecorder>
