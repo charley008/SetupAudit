@@ -47,6 +47,15 @@ go test -tags setupaudit,mygo_nodownload,mygo_noinspector ./...
 
 输出目录为 `dist/SetupAudit`。如需在本地构建时配置 Procmon，可传入 `-ProcmonPath` 指定官方二进制文件。使用 `tools/SetupAudit-etl.exe` 可重读已有 ETL。
 
-仓库中的 `cmd/setupaudit/` 存放 Go 源码、测试和嵌入资源，`scripts/` 存放构建脚本，`docs/` 存放技术文档。
+源码按职责放置，测试与对应源码放在一起。
+
+| 目录 | 内容 |
+| --- | --- |
+| `cmd/setupaudit/` | 界面与命令行入口 |
+| `internal/ai/` | AI 设置、模型查询和报告分析 |
+| `internal/tool/` | Procmon、ETW / WPR 和旧版 Autorunsc 调用 |
+| `internal/audit/` | 安装流程、系统快照、风险判断和报告生成 |
+| `internal/text/`、`internal/winutil/` | 界面翻译、Markdown 格式及 Windows 公用函数 |
+| `scripts/`、`docs/` | 构建脚本和技术文档 |
 
 GitHub Actions 在推送 `v1.0.0` 或 `v1.0.0-rc.1` 这类版本标签时执行测试、构建 Windows x64 ZIP、生成 SHA-256 校验文件并上传至对应的 GitHub Release。Procmon 需要从微软单独获取。 [Sysinternals 授权说明](https://learn.microsoft.com/en-us/sysinternals/license-faq)

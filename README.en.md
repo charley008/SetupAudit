@@ -45,6 +45,15 @@ go test -tags setupaudit,mygo_nodownload,mygo_noinspector ./...
 
 The portable build goes to `dist/SetupAudit`. For a local build, the optional `-ProcmonPath` argument accepts the official Procmon binary. To replay a saved ETL, use `tools/SetupAudit-etl.exe`.
 
-The repository keeps Go source, tests, and embedded assets in `cmd/setupaudit/`, build scripts in `scripts/`, and technical documentation in `docs/`.
+Tests live alongside the code they cover.
+
+| Directory | Contents |
+| --- | --- |
+| `cmd/setupaudit/` | App UI and command-line entry points |
+| `internal/ai/` | AI settings, model discovery, and report analysis |
+| `internal/tool/` | Procmon, ETW / WPR, and legacy Autorunsc integrations |
+| `internal/audit/` | Installer workflow, system snapshots, risk assessment, and report generation |
+| `internal/text/`, `internal/winutil/` | Translations, Markdown formatting, and shared Windows functions |
+| `scripts/`, `docs/` | Build scripts and technical documentation |
 
 GitHub Actions runs tests, builds the Windows x64 ZIP, generates a SHA-256 checksum, and uploads both files to a GitHub Release when a version tag such as `v1.0.0` or `v1.0.0-rc.1` is pushed. Procmon is a separate download from Microsoft. [Sysinternals licensing FAQ](https://learn.microsoft.com/en-us/sysinternals/license-faq)
