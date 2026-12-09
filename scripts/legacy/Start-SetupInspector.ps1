@@ -7,7 +7,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$builder = Join-Path $PSScriptRoot 'dist\SetupInspector\SetupInspector.exe'
+$repository = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
+$builder = Join-Path $repository 'dist\SetupInspector\SetupInspector.exe'
 if (-not (Test-Path -LiteralPath $builder -PathType Leaf)) {
     throw 'SetupInspector.exe is missing. Build the application first.'
 }
@@ -22,7 +23,7 @@ foreach ($folder in @($inputDir, $appDir, $toolsDir, $outputDir)) {
     New-Item -ItemType Directory -Path $folder -Force | Out-Null
 }
 Copy-Item -LiteralPath $builder -Destination (Join-Path $appDir 'SetupInspector.exe') -Force
-$consoleBuilder = Join-Path $PSScriptRoot 'dist\SetupInspector-console.exe'
+$consoleBuilder = Join-Path $repository 'dist\SetupInspector-console.exe'
 if (Test-Path -LiteralPath $consoleBuilder -PathType Leaf) {
     Copy-Item -LiteralPath $consoleBuilder -Destination (Join-Path $appDir 'SetupInspector-console.exe') -Force
 }

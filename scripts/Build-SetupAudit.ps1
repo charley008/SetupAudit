@@ -1,12 +1,13 @@
 [CmdletBinding()]
 param(
     [string]$ProcmonPath,
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot 'dist\SetupAudit'),
+    [string]$OutputDirectory = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\SetupAudit'),
     [ValidatePattern('^(?:dev|v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?)$')]
     [string]$Version = 'dev'
 )
 
 $ErrorActionPreference = 'Stop'
+$repository = Split-Path -Parent $PSScriptRoot
 $root = [IO.Path]::GetFullPath($OutputDirectory)
 foreach ($directory in @($root, "$root\reports", "$root\tools")) {
     New-Item -ItemType Directory -Path $directory -Force | Out-Null
@@ -24,15 +25,15 @@ if ($ProcmonPath) {
 }
 
 $oldCgo, $oldOS, $oldArch = $env:CGO_ENABLED, $env:GOOS, $env:GOARCH
-Push-Location $PSScriptRoot
+Push-Location $repository
 try {
     $env:CGO_ENABLED = '0'
     $env:GOOS = 'windows'
     $env:GOARCH = 'amd64'
     $linkFlags = "-s -w -X main.appVersion=$Version"
-    go build -trimpath -tags setupaudit,mygo_nodownload,mygo_noinspector -ldflags "$linkFlags -H=windowsgui" -o "$root\SetupAudit.exe" .
+    go build -trimpath -tags setupaudit,mygo_nodownload,mygo_noinspector -ldflags "$linkFlags -H=windowsgui" -o "$root\SetupAudit.exe" ./cmd/setupaudit
     if ($LASTEXITCODE -ne 0) { throw "Go build failed (exit $LASTEXITCODE)." }
-    go build -trimpath -tags setupaudit,etltool,mygo_nodownload,mygo_noinspector -ldflags $linkFlags -o "$root\tools\SetupAudit-etl.exe" .
+    go build -trimpath -tags setupaudit,etltool,mygo_nodownload,mygo_noinspector -ldflags $linkFlags -o "$root\tools\SetupAudit-etl.exe" ./cmd/setupaudit
     if ($LASTEXITCODE -ne 0) { throw "ETL tool build failed (exit $LASTEXITCODE)." }
 } finally {
     $env:CGO_ENABLED, $env:GOOS, $env:GOARCH = $oldCgo, $oldOS, $oldArch

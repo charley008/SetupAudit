@@ -42,9 +42,11 @@ SetupAudit 是 Windows 安装行为审计工具。它记录安装程序运行前
 
 ```powershell
 go test -tags setupaudit,mygo_nodownload,mygo_noinspector ./...
-./Build-SetupAudit.ps1
+./scripts/Build-SetupAudit.ps1
 ```
 
 输出目录为 `dist/SetupAudit`。如需在本地构建时配置 Procmon，可传入 `-ProcmonPath` 指定官方二进制文件。使用 `tools/SetupAudit-etl.exe` 可重读已有 ETL。
+
+仓库中的 `cmd/setupaudit/` 存放 Go 源码、测试和嵌入资源，`scripts/` 存放构建脚本，`docs/` 存放技术文档。
 
 GitHub Actions 在推送 `v1.0.0` 或 `v1.0.0-rc.1` 这类版本标签时执行测试、构建 Windows x64 ZIP、生成 SHA-256 校验文件并上传至对应的 GitHub Release。Procmon 需要从微软单独获取。 [Sysinternals 授权说明](https://learn.microsoft.com/en-us/sysinternals/license-faq)

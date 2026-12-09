@@ -2,7 +2,8 @@
 param([string]$AutorunscPath)
 
 $ErrorActionPreference = 'Stop'
-$root = Join-Path $PSScriptRoot 'dist\SetupInspector'
+$repository = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
+$root = Join-Path $repository 'dist\SetupInspector'
 $tools = Join-Path $root 'tools'
 foreach ($dir in @($tools, (Join-Path $root 'input'), (Join-Path $root 'reports'))) {
     New-Item -ItemType Directory -Path $dir -Force | Out-Null
@@ -37,12 +38,12 @@ if ($source -ne $stagedTool) {
 $previousCgo = $env:CGO_ENABLED
 $previousGOOS = $env:GOOS
 $previousGOARCH = $env:GOARCH
-Push-Location $PSScriptRoot
+Push-Location $repository
 try {
     $env:CGO_ENABLED = '0'
     $env:GOOS = 'windows'
     $env:GOARCH = 'amd64'
-    go build -trimpath -tags mygo_nodownload,mygo_noinspector -ldflags '-s -w -H=windowsgui' -o (Join-Path $root 'SetupInspector.exe') .
+    go build -trimpath -tags mygo_nodownload,mygo_noinspector -ldflags '-s -w -H=windowsgui' -o (Join-Path $root 'SetupInspector.exe') ./cmd/setupaudit
     if ($LASTEXITCODE -ne 0) { throw "Go build failed (exit $LASTEXITCODE)." }
 }
 finally {

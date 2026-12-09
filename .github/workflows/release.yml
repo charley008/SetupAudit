@@ -44,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           $portable = Join-Path $env:RUNNER_TEMP 'SetupAudit'
-          ./Build-SetupAudit.ps1 -Version $env:RELEASE_VERSION -OutputDirectory $portable
+          ./scripts/Build-SetupAudit.ps1 -Version $env:RELEASE_VERSION -OutputDirectory $portable
           Copy-Item -LiteralPath 'README.md','README.en.md' -Destination $portable
           $asset = "SetupAudit-$env:RELEASE_VERSION-windows-x64.zip"
           Compress-Archive -LiteralPath $portable -DestinationPath $asset
